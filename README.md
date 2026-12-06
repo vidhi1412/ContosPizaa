@@ -1,72 +1,87 @@
-# 🍕 ContosoPizza — ASP.NET Core Web API
+# 🍕 ContosPizza — ASP.NET Core Web API
 
-A RESTful Web API for managing pizza records, built with **ASP.NET Core 11**. The API supports CRUD operations using an in-memory collection; data exists only while the application is running and resets when it restarts.
+A RESTful Web API and interactive web UI for managing pizza records, built with **ASP.NET Core (.NET 10.0)**, **Entity Framework Core**, and **SQL Server LocalDB**. All changes persist in a SQL Server database across application restarts.
 
 ## 📌 Project Overview
 
-ContosoPizza demonstrates how to build a Web API using ASP.NET Core. Pizza records are kept in process memory, so no database server or setup is required.
+ContosPizza demonstrates how to build a full-stack Web API using ASP.NET Core and Entity Framework Core. Pizza records are stored in **SQL Server LocalDB** (`ContosPizzaDb`) and can be managed either through the REST API or the built-in HTML/CSS/JavaScript UI.
 
 ## 🚀 Features
 
-- RESTful API endpoints for pizza management.
-- Create, read, update, and delete pizza records.
-- In-memory storage, reset on application restart.
+- RESTful API endpoints for pizza management (`GET`, `POST`, `PUT`, `DELETE`).
+- Persistent **SQL Server LocalDB** storage using **Entity Framework Core** and migrations.
+- Interactive web UI (`wwwroot/index.html`) to view, add, toggle gluten-free status, and delete pizzas.
 - OpenAPI endpoint documentation in development.
 
 ## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| C# | Programming language |
-| ASP.NET Core 11 | Web API framework |
+| C# / .NET 10.0 | Programming language & runtime |
+| ASP.NET Core Web API | Web API framework |
+| Entity Framework Core 10 | ORM & database migrations |
+| SQL Server LocalDB | Relational database |
+| HTML / CSS / JavaScript | Interactive frontend UI |
 | Visual Studio | Development environment |
 | Git and GitHub | Version control and hosting |
 
 ## 📂 Project Structure
 
 ```text
-ContosoPizza/
+ContosPizza/
 ├── Controllers/
 │   └── PizzaController.cs
-├── models/
+├── Data/
+│   └── PizzaDbContext.cs
+├── Migrations/
+├── Models/
 │   └── Pizza.cs
 ├── Properties/
+│   └── launchSettings.json
 ├── Services/
-│   └── PizzaServices.cs
+│   └── PizzaService.cs
+├── wwwroot/
+│   └── index.html
 ├── .gitignore
 ├── appsettings.json
-├── ContosoPizza.csproj
-├── ContosoPizza.http
+├── ContosPizza.csproj
+├── ContosPizza.http
 ├── Program.cs
 └── README.md
 ```
 
 ## ⚙️ Prerequisites
 
-- [.NET 11 SDK](https://dotnet.microsoft.com/download)
-- [Visual Studio](https://visualstudio.microsoft.com/) or Visual Studio Code
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [Visual Studio](https://visualstudio.microsoft.com/) (with SQL Server LocalDB) or Visual Studio Code
 
 ## 📥 Getting Started
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/pavan958015/HCL_Assignment_7_ContosoPizza.git
-cd ContosoPizza
+git clone https://github.com/vidhi1412/ContosPizaa.git
+cd ContosPizaa
 ```
 
-### 2. Restore dependencies and run the application
+### 2. Apply the database migration
+
+In Visual Studio **Package Manager Console** (or CLI with `dotnet ef database update`):
+
+```powershell
+Update-Database
+```
+
+### 3. Restore dependencies and run the application
 
 ```bash
 dotnet restore
 dotnet run
 ```
 
-No database setup is needed. The API starts with two sample pizzas, and changes remain available only until the process stops.
-
-Build separately with `dotnet build`.
-
-Use the localhost URL and port printed in the terminal. The example requests below use `http://localhost:5087`; your port may differ.
+Open your browser to:
+- **Interactive UI:** `http://localhost:5284/`
+- **JSON API:** `http://localhost:5284/pizza`
 
 ## 🔗 API Endpoints
 
@@ -80,82 +95,59 @@ The base route is `/pizza`.
 | PUT | `/pizza/{id}` | Update an existing pizza | `204 No Content` |
 | DELETE | `/pizza/{id}` | Delete a pizza | `204 No Content` |
 
-The API can also return `400 Bad Request` for invalid input or an ID mismatch, and `404 Not Found` when a pizza does not exist.
+The API also returns `400 Bad Request` for invalid input or an ID mismatch, and `404 Not Found` when a pizza does not exist.
 
 ## 🧪 Testing the API
 
-You can test the endpoints using `ContosoPizza.http` in Visual Studio or another REST client.
+You can test the endpoints using the built-in UI at `http://localhost:5284/`, `ContosPizza.http` in Visual Studio, or PowerShell:
 
 ### 1. Get all pizzas
 
-```http
-GET http://localhost:5087/pizza
+```powershell
+Invoke-RestMethod http://localhost:5284/pizza | Format-Table
 ```
 
-### 2. Get a pizza by ID
+### 2. Create a pizza
 
-```http
-GET http://localhost:5087/pizza/1
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:5284/pizza -ContentType "application/json" -Body '{"name":"Classic Italian","isGlutenFree":false}'
 ```
 
-### 3. Create a pizza
+### 3. Update a pizza
 
-```http
-POST http://localhost:5087/pizza
-Content-Type: application/json
+Replace `1` with the ID of the pizza you want to update:
 
-{
-  "name": "Classic Italian",
-  "isGlutenFree": false
-}
+```powershell
+Invoke-RestMethod -Method Put -Uri http://localhost:5284/pizza/1 -ContentType "application/json" -Body '{"id":1,"name":"Margherita","isGlutenFree":true}'
 ```
 
-The API returns the created pizza with its generated ID.
+### 4. Delete a pizza
 
-### 4. Update a pizza
-
-Replace `1` with the ID of the pizza you want to update.
-
-```http
-PUT http://localhost:5087/pizza/1
-Content-Type: application/json
-
-{
-  "id": 1,
-  "name": "Margherita",
-  "isGlutenFree": true
-}
+```powershell
+Invoke-RestMethod -Method Delete -Uri http://localhost:5284/pizza/1
 ```
-
-### 5. Delete a pizza
-
-```http
-DELETE http://localhost:5087/pizza/1
-```
-
-**Note:** These examples modify the in-memory collection. Changes are lost when the application stops.
 
 ## 🍕 Pizza Data
 
-The `Pizza` model represents a pizza with an integer ID, an optional name, and a gluten-free flag. `PizzaService` keeps the collection in memory for the lifetime of the running application and seeds it with sample pizzas at startup. No data is written to disk.
+The `Pizza` model represents a pizza with an integer `Id`, an optional `Name`, and an `IsGlutenFree` flag. `PizzaDbContext` maps `Pizza` to the `Pizzas` table in SQL Server LocalDB (`ContosPizzaDb`).
 
 ## 🎯 Learning Outcomes
 
 Through this project, I practised:
 
 - Creating RESTful APIs using ASP.NET Core.
-- Implementing CRUD operations.
-- Managing runtime-only in-memory data.
-- Configuring dependency injection.
-- Testing API endpoints using HTTP requests.
+- Implementing CRUD operations with Entity Framework Core and SQL Server.
+- Managing database schemas with EF Core Migrations.
+- Configuring Dependency Injection (`AddDbContext`).
+- Building a lightweight HTML/CSS/JavaScript UI connected to a .NET backend.
 - Using Git and GitHub for version control.
 
-## 👨‍💻 Author
+## 👩‍💻 Author
 
-**Your Name**
+**Vidhi Srivastava**
 
-- GitHub: [pavan958015](https://github.com/pavan958015)
+- GitHub: [vidhi1412](https://github.com/vidhi1412)
 
 ## 📄 License
 
-This project was developed for learning and training purposes. Add a license if you intend to distribute it under specific terms.
+This project was developed for learning and training purposes.
