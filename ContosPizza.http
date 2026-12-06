@@ -1,0 +1,6 @@
+@ContosPizza_HostAddress = http://localhost:5284
+
+GET {{ContosPizza_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
